@@ -14,9 +14,10 @@ export function FileUploader({ onFileUpload }: FileUploaderProps) {
   const [isUploading, setIsUploading] = useState(false);
 
   const handleFileSelect = useCallback((file: File) => {
-    // Validate file type
-    if (!file.name.toLowerCase().endsWith('.splat')) {
-      toast.error('Please select a .splat file');
+    // Validate file type - now supports both .splat and .ply files
+    const fileName = file.name.toLowerCase();
+    if (!fileName.endsWith('.splat') && !fileName.endsWith('.ply')) {
+      toast.error('Please select a .splat or .ply file');
       return;
     }
 
@@ -83,7 +84,7 @@ export function FileUploader({ onFileUpload }: FileUploaderProps) {
       >
         <input
           type="file"
-          accept=".splat"
+          accept=".splat,.ply"
           onChange={handleInputChange}
           className="hidden"
           id="file-input"
@@ -113,7 +114,7 @@ export function FileUploader({ onFileUpload }: FileUploaderProps) {
               {isUploading ? 'Processing...' : 'Upload Splat File'}
             </h3>
             <p className="text-gray-400 text-sm mb-4">
-              Drag and drop your .splat file here, or click to browse
+              Drag and drop your .splat or .ply file here, or click to browse
             </p>
           </div>
 
@@ -132,7 +133,7 @@ export function FileUploader({ onFileUpload }: FileUploaderProps) {
           <div className="text-xs text-gray-500 space-y-1">
             <div className="flex items-center justify-center gap-2">
               <AlertCircle className="w-3 h-3" />
-              Supported format: .splat files only
+              Supported formats: .splat and .ply files
             </div>
             <div>Maximum file size: 100MB</div>
           </div>

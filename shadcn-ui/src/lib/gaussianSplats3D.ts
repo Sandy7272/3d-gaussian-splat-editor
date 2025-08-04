@@ -1,15 +1,13 @@
-// GaussianSplats3D integration utilities
+// Enhanced GaussianSplats3D integration with PlayCanvas SuperSplat support
 import * as THREE from 'three';
+import { PlayCanvasSplatViewer } from './playcanvasSplat';
 
 export class GaussianSplatsViewer {
-  private scene: THREE.Scene;
-  private camera: THREE.PerspectiveCamera;
-  private renderer: THREE.WebGLRenderer;
-  private controls: any;
-  private splatMesh: THREE.Mesh | null = null;
+  private viewer: PlayCanvasSplatViewer;
   private boundingBoxes: Map<string, THREE.BoxHelper> = new Map();
   
   constructor(canvas: HTMLCanvasElement) {
+    this.viewer = new PlayCanvasSplatViewer(canvas);
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x000000);
     
@@ -99,20 +97,28 @@ export class GaussianSplatsViewer {
     });
   }
   
-  async loadSplatFile(url: string): Promise<void> {
+  async loadSplatFile(url: string, filename: string): Promise<void> {
     try {
-      // Simulate loading a splat file - in real implementation, parse .splat format
-      await fetch(url);
-      
-      // For demo purposes, create a point cloud representation
-      const points = this.createDemoPointCloud();
+      // Use the universal loader for both PLY and SPLAT files
+      const splatObject = await this.splatLoader.load(url, filename);
       
       if (this.splatMesh) {
         this.scene.remove(this.splatMesh);
       }
       
-      this.splatMesh = points;
+      this.splatMesh = splatObject;
       this.scene.add(this.splatMesh);
+      
+      // Center the camera on the loaded object
+      const box = new THREE.Box3().setFromObject(this.splatMesh);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      
+      // Position camera to view the entire object
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const distance = maxDim * 2;
+      this.camera.position.set(center.x, center.y + distance * 0.5, center.z + distance);
+      this.camera.lookAt(center);
       
     } catch (error) {
       throw error;

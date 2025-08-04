@@ -61,7 +61,7 @@ export function ThreeViewer({
       setError(null);
       
       try {
-        await viewerRef.current!.loadSplatFile(splatFile.url);
+        await viewerRef.current!.loadSplatFile(splatFile.url, splatFile.name);
         toast.success('Splat file loaded successfully');
       } catch (err) {
         setError('Failed to load splat file');
@@ -146,10 +146,10 @@ export function ThreeViewer({
               No Splat File Loaded
             </h2>
             <p className="text-gray-400 text-sm mb-4">
-              Upload a .splat file to get started
+              Upload a .splat or .ply file to get started
             </p>
             <div className="text-xs text-gray-500">
-              Supported format: .splat
+              Supported formats: .splat, .ply
             </div>
           </div>
         </div>
